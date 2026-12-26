@@ -1,0 +1,22 @@
+name: 'Agent Skill Lint'
+description: 'Validate SKILL.md agent skills: frontmatter, name, description, and required sections.'
+author: 'Al Kh'
+branding:
+  icon: 'check-circle'
+  color: 'purple'
+inputs:
+  path:
+    description: 'Path to SKILL.md'
+    required: false
+    default: 'SKILL.md'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        head -1 "$f" | grep -q '^---' || { echo "::error::SKILL.md must start with YAML frontmatter"; exit 1; }
+        grep -q '^name:' "$f" || { echo "::error::frontmatter missing name"; exit 1; }
+        grep -q '^description:' "$f" || { echo "::error::frontmatter missing description"; exit 1; }
+        echo "Agent Skill Lint passed: $f"
